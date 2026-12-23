@@ -40,6 +40,9 @@ def check_selection(packet, selection):
     return selection
 
 def select(packet, topic, live=False):
+    topic = topic.strip()
+    if not topic or packet["status"] != "ready":
+        raise ValueError("Supply a topic and two reports")
     if live:
         from anthropic import Anthropic
         import os

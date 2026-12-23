@@ -29,3 +29,21 @@ class ResearchTests(unittest.TestCase):
         for key in ["A2","A3"]:
             with self.assertRaises(ValueError):
                 check_selection(self.p, {"A1":"Renewals held steady.",key:"Margins doubled."})
+
+class ReplayTests(unittest.TestCase):
+    def test_empty_topic(self):
+        with self.assertRaises(ValueError):
+            select(compare("Aster","2026-07-31"), "  ")
+
+    def test_swapped_sources(self):
+        p = compare("Aster","2026-07-31")
+        with self.assertRaises(ValueError):
+            check_selection(p, {"A1":"Renewals slowed in Europe.", "A2":"Renewals held steady."})
+
+    def test_replay(self):
+        from dashboard import CASES, replay
+        runs = list(map(replay, CASES))
+        self.assertEqual([len(r["quotes"]) for r in runs], [2,2,2,2,0,0])
+        for r in runs:
+            for doc in r["packet"].get("sources", {}).values():
+                self.assertLessEqual(doc["published"], r["day"])

@@ -1,0 +1,50 @@
+<!doctype html><html lang=en><meta charset=utf-8>
+<meta name=viewport content="width=device-width, initial-scale=1">
+<title>EarningsLens | Research replay</title>
+<style>
+*{box-sizing:border-box}body{background:#f4f5ef;color:#152f32;margin:auto;max-width:930px;padding:4vw;font:17px/1.5 system-ui}
+header,section,footer{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+header{border-bottom:1px solid #b7c7bf;padding-bottom:20px}b{font-size:22px}
+small,label{font: bold 12px monospace;letter-spacing:1px;text-transform:uppercase}
+select,button{font:inherit;border:1px solid #a7bcb4;padding:10px;background:white;border-radius:6px;color:inherit;cursor:pointer}
+h1{font:normal clamp(30px,5vw,46px) Georgia;margin:26px 0 8px}
+main{background:#12383b;color:white;padding:26px;margin:22px 0;border-radius:12px}
+strong{font-size:36px;color:#baf3d9}article{background:white;padding:20px;border-radius:10px;flex:1;min-width:240px;align-self:stretch}
+blockquote{font:24px/1.35 Georgia;margin:16px 0}aside{border-left:4px solid #ce8234;padding-left:14px;margin:24px 0}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}footer{margin-top:32px;color:#426563;font-size:14px}
+</style>
+<header><b>EarningsLens</b><label>Replay <select id="cases"></select></label></header>
+<div aria-live=polite>
+<h1 id="title"></h1><small id="cutoff"></small>
+<main><section><div>Reported revenue<div id="values"></div></div><strong id="delta"></strong></section></main>
+<p id="status"></p><section id="cards"></section>
+<aside><small>Analyst follow-up</small><div id="question"></div></aside></div>
+<details><summary>Inspect source records</summary><pre id="raw"></pre></details>
+<footer>Fictional reports · Offline keyword replay · Sai Uppala<button id="save">Export review JSON</button></footer>
+<script>
+const cases=[{"label": "July \u00b7 Renewals", "issuer": "Aster", "day": "2026-07-31", "topic": "renewals", "question": "Did slower renewals reflect contract volume or pricing?", "state": "Two verified excerpts", "quotes": {"A1": "Renewals held steady.", "A2": "Renewals slowed in Europe."}, "packet": {"status": "ready", "issuer": "Aster", "as_of": "2026-07-31", "revenue_change_pct": 10.0, "sources": {"A1": {"published": "2026-04-15", "revenue_m": 120, "excerpt": "Renewals held steady. Freight costs rose."}, "A2": {"published": "2026-07-15", "revenue_m": 132, "excerpt": "Renewals slowed in Europe. Freight costs eased."}}}}, {"label": "October \u00b7 Renewals", "issuer": "Aster", "day": "2026-10-15", "topic": "renewals", "question": "Did the recovery offset lower distributor orders?", "state": "Two verified excerpts", "quotes": {"A2": "Renewals slowed in Europe.", "A3": "Renewals recovered."}, "packet": {"status": "ready", "issuer": "Aster", "as_of": "2026-10-15", "revenue_change_pct": -2.27, "sources": {"A2": {"published": "2026-07-15", "revenue_m": 132, "excerpt": "Renewals slowed in Europe. Freight costs eased."}, "A3": {"published": "2026-10-15", "revenue_m": 129, "excerpt": "Renewals recovered. Two distributors reduced orders."}}}}, {"label": "July \u00b7 Freight", "issuer": "Aster", "day": "2026-07-31", "topic": "freight", "question": "How much did lower freight costs affect margins?", "state": "Two verified excerpts", "quotes": {"A1": "Freight costs rose.", "A2": "Freight costs eased."}, "packet": {"status": "ready", "issuer": "Aster", "as_of": "2026-07-31", "revenue_change_pct": 10.0, "sources": {"A1": {"published": "2026-04-15", "revenue_m": 120, "excerpt": "Renewals held steady. Freight costs rose."}, "A2": {"published": "2026-07-15", "revenue_m": 132, "excerpt": "Renewals slowed in Europe. Freight costs eased."}}}}, {"label": "July \u00b7 Orders", "issuer": "Birch", "day": "2026-07-31", "topic": "orders", "question": "Was inventory reduction temporary?", "state": "Two verified excerpts", "quotes": {"B1": "Orders grew in the domestic market.", "B2": "Orders fell as retailers reduced inventory."}, "packet": {"status": "ready", "issuer": "Birch", "as_of": "2026-07-31", "revenue_change_pct": -5.0, "sources": {"B1": {"published": "2026-04-20", "revenue_m": 200, "excerpt": "Orders grew in the domestic market."}, "B2": {"published": "2026-07-20", "revenue_m": 190, "excerpt": "Orders fell as retailers reduced inventory."}}}}, {"label": "Missing topic", "issuer": "Aster", "day": "2026-07-31", "topic": "dividends", "question": "Request a disclosure that addresses dividends.", "state": "Evidence withheld", "quotes": {}, "packet": {"status": "ready", "issuer": "Aster", "as_of": "2026-07-31", "revenue_change_pct": 10.0, "sources": {"A1": {"published": "2026-04-15", "revenue_m": 120, "excerpt": "Renewals held steady. Freight costs rose."}, "A2": {"published": "2026-07-15", "revenue_m": 132, "excerpt": "Renewals slowed in Europe. Freight costs eased."}}}}, {"label": "Early cutoff", "issuer": "Aster", "day": "2026-07-14", "topic": "renewals", "question": "Wait for a second report before comparing periods.", "state": "Insufficient history", "quotes": {}, "packet": {"status": "insufficient evidence"}}], el=id=>document.getElementById(id);
+cases.forEach((c,i)=>el('cases').add(new Option(c.label,i)));
+function show(){
+ const c=cases[el('cases').value], p=c.packet;
+ el('title').textContent=c.issuer+' / '+c.topic;
+ el('cutoff').textContent='Available through '+c.day;
+ el('values').textContent=Object.values(p.sources||{}).map(s=>'$'+s.revenue_m+'M').join(' → ')||'Comparison unavailable';
+ const n=p.revenue_change_pct;
+ el('delta').textContent=n==null?'—':(n>0?'+':'')+n+'%';
+ el('status').textContent=c.state;
+ el('cards').replaceChildren();
+ for(const [id,q] of Object.entries(c.quotes)){
+  const card=document.createElement('article'), tag=document.createElement('small'), quote=document.createElement('blockquote');
+  tag.textContent=id+' / '+p.sources[id].published;
+  quote.textContent=q;card.append(tag,quote);el('cards').append(card);
+ }
+ el('question').textContent=c.question;
+ el('raw').textContent=JSON.stringify(p,null,2);
+}
+el('cases').onchange=show;show();
+el('save').onclick=()=>{
+ const c=cases[el('cases').value], a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(c,null,2)],{type:'application/json'}));
+ a.download=c.issuer+'-'+c.topic+'-'+c.day+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+</script></html>

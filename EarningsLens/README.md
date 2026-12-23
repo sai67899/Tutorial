@@ -3,6 +3,12 @@
 
 A research prototype by Sai Uppala for buy-side analysts. All data is fictional. No trading or investment recommendations.
 
+**[Download the interactive replay](https://raw.githubusercontent.com/sai67899/Tutorial/main/EarningsLens/replay.html)** and open the saved HTML file locally. No login or API key required. If your browser displays source, save the page as replay.html.
+
+Choose **July · Renewals**, then **October · Renewals**. Revenue growth flips from +10% to −2.27% while management reports a recovery in renewals. Try **Missing topic** to see how the tool handles an unsupported question. Export the selected review as JSON to inspect its inputs and evidence.
+
+The six scenarios are precomputed from fictional reports. Follow-up questions are written by hand. The replay includes all six snapshots locally and illustrates date filtering, not a data access boundary. Regenerate with `python dashboard.py`.
+
 ### A 30-second analyst walkthrough
 On July 31, an analyst reviewing Aster sees revenue climb from $120M to $132M **(+10%)**. The analyst checks renewals before a portfolio review.
 
